@@ -1,3 +1,6 @@
+import java.net.URL
+import java.net.HttpURLConnection
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -34,7 +37,7 @@ val generateQuranData = tasks.register("generateQuranData") {
         if (text == null) {
             val url = "https://api.alquran.cloud/v1/quran/quran-uthmani"
             try {
-                val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                val conn = java.net.URL(url).openConnection() as HttpURLConnection
                 conn.connectTimeout = 30000; conn.readTimeout = 120000; conn.setRequestProperty("User-Agent", "QuranAndroidBuild/1.0")
                 if (conn.responseCode != 200) throw GradleException("HTTP ${conn.responseCode}")
                 text = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
