@@ -37,15 +37,15 @@ val generateQuranData = tasks.register("generateQuranData") {
         if (text == null) {
             val url = "https://api.alquran.cloud/v1/quran/quran-uthmani"
             try {
-                val conn = java.net.URL(url).openConnection() as HttpURLConnection
+                val conn = URL(url).openConnection() as HttpURLConnection
                 conn.connectTimeout = 30000; conn.readTimeout = 120000; conn.setRequestProperty("User-Agent", "QuranAndroidBuild/1.0")
                 if (conn.responseCode != 200) throw GradleException("HTTP ${conn.responseCode}")
                 text = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                rootProject.file(".quran-cache").mkdirs(); cache.writeText(text!!)
+                rootProject.file(".quran-cache").mkdirs(); cache.writeText(text)
                 conn.disconnect()
             } catch (e: Exception) { throw GradleException("تعذر تحميل نص القرآن. ضع مصدر JSON في quran-data/quran.json ثم أعد البناء. ${e.message}") }
         }
-        val root = groovy.json.JsonSlurper().parseText(text!!) as Map<*, *>
+        val root = groovy.json.JsonSlurper().parseText(text) as Map<*, *>
         val data = root["data"] as? Map<*, *> ?: throw GradleException("شكل المصدر غير معروف (data)")
         val surahs = data["surahs"] as? List<*> ?: throw GradleException("surahs مفقودة")
         if (surahs.size != 114) throw GradleException("عدد السور غير صحيح")
